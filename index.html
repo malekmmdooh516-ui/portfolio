@@ -468,6 +468,8 @@ footer a:hover{color:var(--accent)}
       btns[j].setAttribute('aria-pressed', on ? 'true' : 'false');
     }
     try { localStorage.setItem('mm-lang', l); } catch(e){}
+    /* flipping direction can leave the page horizontally offset; snap it back */
+    if (window.scrollX !== 0) { try { window.scrollTo(0, window.scrollY); } catch(e){} }
   }
 
   var btns = document.querySelectorAll('.lang button');
