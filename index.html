@@ -18,142 +18,241 @@
   --bg:#070b11; --bg2:#0b1220; --card:#0e1622; --card2:#101a28;
   --line:#1b2838; --line2:#243449;
   --ink:#e9eff7; --muted:#94a6bb; --muted2:#6f8299;
-  --accent:#3ee0b0; --accent-dim:rgba(62,224,176,.12); --amber:#f5b942;
+  --accent:#3ee0b0; --accent-2:#5aa9ff; --accent-dim:rgba(62,224,176,.12); --amber:#f5b942;
   --radius:16px; --maxw:1060px;
+  --ease:cubic-bezier(.22,.8,.2,1);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
   margin:0; background:var(--bg); color:var(--ink);
   font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans Arabic",Tahoma,sans-serif;
-  line-height:1.65; -webkit-font-smoothing:antialiased; font-size:16.5px;
-  overflow-x:hidden;
-}
-body::before{
-  content:""; position:fixed; inset:-20% 0 auto 0; height:70vh; z-index:0; pointer-events:none;
-  background:radial-gradient(60% 55% at 50% 0%,rgba(62,224,176,.13),transparent 70%),
-             radial-gradient(45% 45% at 85% 10%,rgba(96,140,255,.10),transparent 70%);
+  line-height:1.65; -webkit-font-smoothing:antialiased; font-size:16.5px; overflow-x:hidden;
 }
 [dir="rtl"] body,body.ar{font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",Arial,sans-serif}
 a{color:inherit}
 img{max-width:100%}
 .wrap{position:relative; z-index:1; max-width:var(--maxw); margin:0 auto; padding:0 22px}
 
+/* scroll progress */
+.progress{
+  position:fixed; top:0; left:0; right:0; height:2px; z-index:80; pointer-events:none;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  transform:scaleX(0); transform-origin:0 50%;
+}
+[dir="rtl"] .progress{transform-origin:100% 50%}
+
+/* aurora */
+.aurora{position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none}
+.aurora i{position:absolute; display:block; border-radius:50%; filter:blur(64px)}
+.aurora .a1{width:540px;height:540px;top:-190px;left:-130px;background:rgba(62,224,176,.20);animation:drift1 24s var(--ease) infinite alternate}
+.aurora .a2{width:460px;height:460px;top:-120px;right:-150px;background:rgba(90,169,255,.15);animation:drift2 30s var(--ease) infinite alternate}
+.aurora .a3{width:400px;height:400px;top:38vh;right:18%;background:rgba(245,185,66,.07);animation:drift3 34s var(--ease) infinite alternate}
+@keyframes drift1{to{transform:translate3d(90px,70px,0) scale(1.14)}}
+@keyframes drift2{to{transform:translate3d(-70px,90px,0) scale(1.1)}}
+@keyframes drift3{to{transform:translate3d(50px,-60px,0) scale(1.18)}}
+
 /* header */
 header.top{
   position:sticky; top:0; z-index:50; backdrop-filter:blur(12px);
-  background:rgba(7,11,17,.78); border-bottom:1px solid var(--line);
+  background:rgba(7,11,17,.74); border-bottom:1px solid var(--line);
+  transition:background .3s ease, box-shadow .3s ease, border-color .3s ease;
 }
+header.top.scrolled{background:rgba(7,11,17,.92); box-shadow:0 10px 30px rgba(0,0,0,.35); border-bottom-color:var(--line2)}
 .top-in{max-width:var(--maxw); margin:0 auto; padding:12px 22px; display:flex; align-items:center; gap:18px}
 .brand{display:flex; align-items:center; gap:10px; text-decoration:none; font-weight:650; letter-spacing:-.01em}
 .brand .mono{
   width:32px; height:32px; border-radius:9px; display:grid; place-items:center; font-size:12.5px; font-weight:800;
   color:#04120d; background:linear-gradient(145deg,#3ee0b0,#25b8c9); letter-spacing:.02em;
+  transition:transform .3s var(--ease), box-shadow .3s ease;
 }
+.brand:hover .mono{transform:rotate(-8deg) scale(1.06); box-shadow:0 0 0 4px rgba(62,224,176,.16)}
 nav{margin-inline-start:auto; display:flex; gap:20px}
-nav a{color:var(--muted); text-decoration:none; font-size:14.5px; font-weight:520}
+nav a{color:var(--muted); text-decoration:none; font-size:14.5px; font-weight:520; position:relative; padding:2px 0}
+nav a::after{content:""; position:absolute; inset-inline-start:0; bottom:-2px; height:1.5px; width:100%; background:var(--accent); transform:scaleX(0); transform-origin:0 50%; transition:transform .3s var(--ease)}
+[dir="rtl"] nav a::after{transform-origin:100% 50%}
 nav a:hover{color:var(--ink)}
+nav a:hover::after{transform:scaleX(1)}
 .lang{display:flex; align-items:center; border:1px solid var(--line2); border-radius:999px; overflow:hidden; background:var(--card)}
 .lang button{
   border:0; background:transparent; color:var(--muted); font:inherit; font-size:13px; font-weight:650;
-  padding:5px 11px; cursor:pointer; line-height:1.4;
+  padding:5px 11px; cursor:pointer; line-height:1.4; transition:background .2s ease,color .2s ease;
 }
+.lang button:hover{color:var(--ink)}
 .lang button.on{background:var(--accent-dim); color:var(--accent)}
 .lang button:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
 
 /* hero */
-.hero{padding:74px 0 40px}
+.hero{padding:74px 0 44px; position:relative}
+.hero::before{
+  content:""; position:absolute; inset:-30px -40px 0; z-index:0; pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,.055) 1px,transparent 1px); background-size:26px 26px;
+  -webkit-mask-image:radial-gradient(70% 65% at 22% 18%,#000,transparent 78%);
+  mask-image:radial-gradient(70% 65% at 22% 18%,#000,transparent 78%);
+}
+.hero > *{position:relative; z-index:1}
 .avatar{
-  width:78px; height:78px; border-radius:50%; display:grid; place-items:center;
+  width:78px; height:78px; border-radius:50%; display:grid; place-items:center; position:relative;
   font-size:25px; font-weight:800; letter-spacing:.02em; color:#04120d;
   background:linear-gradient(145deg,#3ee0b0,#2bb3d6);
-  box-shadow:0 0 0 6px rgba(62,224,176,.10), 0 10px 30px rgba(0,0,0,.4);
-  margin-bottom:26px;
+  box-shadow:0 0 0 6px rgba(62,224,176,.09), 0 10px 30px rgba(0,0,0,.4);
+  margin-bottom:28px;
 }
+.avatar::after{
+  content:""; position:absolute; inset:-11px; border-radius:50%; z-index:-1;
+  background:conic-gradient(from 0deg,rgba(62,224,176,0),rgba(62,224,176,.85) 110deg,rgba(90,169,255,.6) 200deg,rgba(62,224,176,0) 310deg);
+  animation:spin 9s linear infinite; opacity:.85;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
 .eyebrow{display:flex; align-items:center; gap:9px; color:var(--accent); font-size:14px; font-weight:600; margin:0 0 14px}
-.eyebrow::before{content:""; width:7px; height:7px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 4px rgba(62,224,176,.15)}
+.eyebrow::before{content:""; width:7px; height:7px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 4px rgba(62,224,176,.15); animation:blink 2.6s ease-in-out infinite}
+@keyframes blink{0%,100%{box-shadow:0 0 0 3px rgba(62,224,176,.10)}50%{box-shadow:0 0 0 6px rgba(62,224,176,.20)}}
 h1{font-size:clamp(2.05rem,5.6vw,3.35rem); line-height:1.08; letter-spacing:-.03em; margin:0 0 20px; font-weight:800; max-width:19ch}
+[dir="rtl"] h1{letter-spacing:0}
+@supports (-webkit-background-clip:text) or (background-clip:text){
+  h1{background:linear-gradient(178deg,#ffffff 30%,#b9cadb 100%); -webkit-background-clip:text; background-clip:text; color:transparent}
+}
 .lede{font-size:clamp(1rem,2.4vw,1.16rem); color:var(--muted); max-width:62ch; margin:0 0 30px}
 .cta{display:flex; flex-wrap:wrap; gap:11px; margin-bottom:34px}
 .btn{
+  position:relative; overflow:hidden;
   display:inline-flex; align-items:center; gap:8px; text-decoration:none; font-weight:600; font-size:15px;
   padding:11px 18px; border-radius:11px; border:1px solid var(--line2); color:var(--ink);
-  background:var(--card); transition:transform .16s ease, border-color .16s ease, background .16s ease;
+  background:var(--card); transition:transform .22s var(--ease), border-color .22s ease, background .22s ease, box-shadow .22s ease;
 }
-.btn:hover{transform:translateY(-2px); border-color:#31465f}
+.btn::after{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(110deg,transparent 32%,rgba(255,255,255,.22) 50%,transparent 68%);
+  transform:translateX(-130%); transition:transform .65s var(--ease);
+}
+.btn:hover{transform:translateY(-2px); border-color:#33495f; box-shadow:0 10px 24px rgba(0,0,0,.32)}
+.btn:hover::after{transform:translateX(130%)}
+.btn:active{transform:translateY(0) scale(.99)}
 .btn.primary{background:linear-gradient(145deg,#3ee0b0,#26c2b6); color:#04120d; border-color:transparent; font-weight:700}
-.btn.primary:hover{filter:brightness(1.05)}
+.btn.primary:hover{filter:brightness(1.06); box-shadow:0 12px 26px rgba(62,224,176,.22)}
 .facts{list-style:none; display:flex; flex-wrap:wrap; gap:9px 10px; padding:0; margin:0}
 .facts li{
   font-size:13.5px; color:var(--muted); border:1px solid var(--line); background:rgba(14,22,34,.7);
-  padding:6px 12px; border-radius:999px;
+  padding:6px 12px; border-radius:999px; transition:border-color .25s ease,color .25s ease,transform .25s var(--ease);
 }
-.facts li b{color:var(--ink); font-weight:600}
+.facts li:hover{border-color:rgba(62,224,176,.4); color:var(--ink); transform:translateY(-2px)}
 
 /* sections */
-section{padding:52px 0; border-top:1px solid var(--line)}
+section{padding:52px 0; border-top:1px solid var(--line); scroll-margin-top:78px}
 .kicker{color:var(--accent); font-size:13px; font-weight:700; letter-spacing:.10em; text-transform:uppercase; margin:0 0 10px}
 [dir="rtl"] .kicker{letter-spacing:0}
 h2{font-size:clamp(1.5rem,3.6vw,2.05rem); letter-spacing:-.02em; margin:0 0 12px; font-weight:780}
+[dir="rtl"] h2{letter-spacing:0}
 .sec-lede{color:var(--muted); max-width:60ch; margin:0 0 32px}
 
 /* projects */
 .grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px}
 .card{
+  position:relative; overflow:hidden;
   display:flex; flex-direction:column; background:linear-gradient(180deg,var(--card2),var(--card));
   border:1px solid var(--line); border-radius:var(--radius); padding:20px;
-  transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  transition:transform .22s var(--ease), border-color .22s ease, box-shadow .22s ease;
 }
-.card:hover{transform:translateY(-3px); border-color:#2c4a5c; box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.card::after{
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0;
+  background:radial-gradient(230px circle at var(--mx,50%) var(--my,0%),rgba(62,224,176,.11),transparent 68%);
+  transition:opacity .35s ease;
+}
+.card:hover{transform:translateY(-4px); border-color:#2f4c60; box-shadow:0 16px 38px rgba(0,0,0,.38)}
+.card:hover::after{opacity:1}
 .card-top{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:13px}
 .mono-sm{
   width:38px; height:38px; border-radius:11px; display:grid; place-items:center; font-weight:800; font-size:13px;
   color:var(--accent); background:var(--accent-dim); border:1px solid rgba(62,224,176,.22); letter-spacing:.03em;
+  transition:transform .35s var(--ease), background .3s ease, color .3s ease, border-color .3s ease;
 }
-.pill{font-size:11.5px; font-weight:700; letter-spacing:.03em; color:var(--amber); border:1px solid rgba(245,185,66,.28); background:rgba(245,185,66,.09); padding:3px 9px; border-radius:999px}
+.card:hover .mono-sm{transform:rotate(-7deg) scale(1.07); background:linear-gradient(145deg,#3ee0b0,#26c2b6); color:#04120d; border-color:transparent}
+.pill{display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700; letter-spacing:.03em; color:var(--amber); border:1px solid rgba(245,185,66,.28); background:rgba(245,185,66,.09); padding:3px 9px; border-radius:999px}
+.pill .dot{width:6px; height:6px; border-radius:50%; background:var(--amber); animation:ping 2.2s ease-in-out infinite}
+@keyframes ping{0%,100%{opacity:.3; transform:scale(.75)}50%{opacity:1; transform:scale(1)}}
 .card h3{font-size:1.14rem; margin:0 0 8px; letter-spacing:-.01em; font-weight:700}
+[dir="rtl"] .card h3{letter-spacing:0}
 .card-desc{color:var(--muted); font-size:14.6px; margin:0 0 16px; flex:1}
 .tags{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px}
 .tag{font-size:11.5px; color:var(--muted2); border:1px solid var(--line); padding:2px 8px; border-radius:6px; background:rgba(7,11,17,.5)}
 .plinks{display:flex; flex-wrap:wrap; gap:14px; margin-top:auto}
-.plink{color:var(--accent); text-decoration:none; font-size:13.8px; font-weight:620; border-bottom:1px solid transparent}
-.plink:hover{border-bottom-color:var(--accent)}
-.plink::after{content:" ↗"; font-size:11px; opacity:.8}
+.plink{
+  color:var(--accent); text-decoration:none; font-size:13.8px; font-weight:620; padding-bottom:1px;
+  background-image:linear-gradient(currentColor,currentColor); background-repeat:no-repeat;
+  background-position:0 100%; background-size:0% 1px; transition:background-size .3s var(--ease), color .2s ease;
+}
+[dir="rtl"] .plink{background-position:100% 100%}
+.plink:hover{background-size:100% 1px; color:#63f0c6}
+.plink::after{content:" ↗"; font-size:11px; opacity:.8; display:inline-block; transition:transform .25s var(--ease)}
+.plink:hover::after{transform:translate(2px,-2px)}
 [dir="rtl"] .plink::after{content:" ↖"}
 
 /* about */
 .about p{color:var(--muted); max-width:70ch; margin:0 0 15px}
-.about p strong{color:var(--ink); font-weight:620}
 
 /* skills */
 .skill-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px}
-.skill-box{border:1px solid var(--line); border-radius:14px; padding:18px; background:rgba(14,22,34,.65)}
+.skill-box{border:1px solid var(--line); border-radius:14px; padding:18px; background:rgba(14,22,34,.65); transition:border-color .25s ease, transform .25s var(--ease), background .25s ease}
+.skill-box:hover{border-color:#2c4a5c; transform:translateY(-3px); background:rgba(16,26,40,.85)}
 .skill-box h3{font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted2); margin:0 0 12px; font-weight:700}
 [dir="rtl"] .skill-box h3{letter-spacing:0}
 .chips{display:flex; flex-wrap:wrap; gap:7px}
-.chip{font-size:13px; color:var(--ink); background:var(--card2); border:1px solid var(--line); padding:5px 11px; border-radius:8px}
+.chip{font-size:13px; color:var(--ink); background:var(--card2); border:1px solid var(--line); padding:5px 11px; border-radius:8px; transition:border-color .2s ease, color .2s ease, background .2s ease}
+.chip:hover{border-color:rgba(62,224,176,.45); color:#bff6e6; background:rgba(62,224,176,.08)}
 
 /* contact */
 .contact-box{
-  border:1px solid var(--line2); border-radius:18px; padding:30px;
+  border:1px solid var(--line2); border-radius:18px; padding:30px; position:relative; overflow:hidden;
   background:radial-gradient(120% 130% at 0% 0%,rgba(62,224,176,.10),transparent 60%),var(--card);
+  transition:border-color .3s ease, box-shadow .3s ease;
 }
+.contact-box:hover{border-color:#2f4c60; box-shadow:0 16px 40px rgba(0,0,0,.32)}
 .contact-box p{color:var(--muted); margin:0 0 22px; max-width:52ch}
-.email-line{display:inline-block; font-size:clamp(1.05rem,3.2vw,1.45rem); font-weight:700; letter-spacing:-.01em; color:var(--ink); text-decoration:none; word-break:break-all; margin-bottom:22px; border-bottom:2px solid var(--accent); padding-bottom:2px}
+.email-line{display:inline-block; font-size:clamp(1.05rem,3.2vw,1.45rem); font-weight:700; letter-spacing:-.01em; color:var(--ink); text-decoration:none; word-break:break-all; margin-bottom:22px; padding-bottom:2px;
+  background-image:linear-gradient(var(--accent),var(--accent)); background-repeat:no-repeat; background-position:0 100%; background-size:100% 2px; transition:color .2s ease, background-size .3s var(--ease)}
+[dir="rtl"] .email-line{background-position:100% 100%}
 .email-line:hover{color:var(--accent)}
+.phone-line{display:inline-flex; align-items:center; gap:8px; font-size:1rem; font-weight:650; color:var(--muted); text-decoration:none; margin-bottom:22px; padding:2px 0; border-bottom:1px dashed var(--line2); transition:color .2s ease, border-color .2s ease}
+.phone-line:hover{color:var(--accent); border-color:rgba(62,224,176,.5)}
+.ico{width:15px; height:15px; flex:0 0 auto; fill:currentColor; opacity:.9}
+.num{unicode-bidi:isolate; direction:ltr}
 
 footer{border-top:1px solid var(--line); padding:26px 0 40px; color:var(--muted2); font-size:13.5px}
 .foot-in{display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between}
-footer a{color:var(--muted); text-decoration:none}
+footer a{color:var(--muted); text-decoration:none; transition:color .2s ease}
 footer a:hover{color:var(--accent)}
+
+/* motion: hero entrance + scroll reveal (only when motion is welcome) */
+@media (prefers-reduced-motion: no-preference){
+  .hero > *{opacity:0; transform:translateY(16px); animation:rise .75s var(--ease) forwards}
+  .hero > *:nth-child(1){animation-delay:.04s}
+  .hero > *:nth-child(2){animation-delay:.12s}
+  .hero > *:nth-child(3){animation-delay:.20s}
+  .hero > *:nth-child(4){animation-delay:.28s}
+  .hero > *:nth-child(5){animation-delay:.36s}
+  .hero > *:nth-child(6){animation-delay:.44s}
+  @keyframes rise{to{opacity:1; transform:none}}
+  .rv{opacity:0; transform:translateY(24px); transition:opacity .65s ease, transform .65s var(--ease)}
+  .rv.in{opacity:1; transform:none}
+  .card.rv{transition:opacity .65s ease, transform .65s var(--ease), border-color .22s ease, box-shadow .22s ease}
+  .card.rv.in{transform:none}
+  .card.rv.in:hover{transform:translateY(-4px)}
+  .skill-box.rv.in:hover{transform:translateY(-3px)}
+  .contact-box.rv.in:hover{transform:none}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important}
+  html{scroll-behavior:auto}
+}
 
 @media (max-width:820px){
   .grid,.skill-grid{grid-template-columns:1fr}
   nav{gap:14px}
   nav a{font-size:13.5px}
-  .hero{padding:48px 0 30px}
+  .hero{padding:48px 0 32px}
   section{padding:40px 0}
   .contact-box{padding:22px}
+  .aurora .a3{display:none}
 }
 @media (max-width:560px){
   .top-in{gap:10px; padding:10px 16px; flex-wrap:wrap}
@@ -163,15 +262,15 @@ footer a:hover{color:var(--accent)}
   .avatar{width:66px; height:66px; font-size:21px}
   .facts li{font-size:12.5px}
   .btn{padding:10px 15px; font-size:14px}
+  .aurora i{filter:blur(52px)}
 }
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *{transition:none!important; animation:none!important}
-}
-:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:6px}
+:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:8px}
+.btn:focus-visible{box-shadow:0 0 0 4px rgba(62,224,176,.18)}
 </style>
 </head>
 <body>
+<div class="progress" aria-hidden="true"></div>
+<div class="aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
 <header class="top">
   <div class="top-in">
     <a class="brand" href="#top"><span class="mono" aria-hidden="true">MM</span><span data-i18n="brand">Malek Mmdooh</span></a>
@@ -198,6 +297,7 @@ footer a:hover{color:var(--accent)}
       <a class="btn primary" href="mailto:malekmmdooh516@gmail.com?subject=Hello%20Malek" data-i18n="hero.cta1">Email me</a>
       <a class="btn" href="https://github.com/malekmmdooh516-ui" target="_blank" rel="noopener" data-i18n="hero.cta2">GitHub</a>
       <a class="btn" href="https://gigsprint.up.railway.app" target="_blank" rel="noopener" data-i18n="hero.cta3">See GigSprint live</a>
+      <a class="btn" href="tel:+201113602021"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.6 10.8c1.3 2.6 3.5 4.7 6.1 6.1l2-2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V19c0 .6-.4 1-1 1C10.6 20 4 13.4 4 5c0-.6.4-1 1-1h2.7c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.4 0 .8-.2 1l-1.5 1.3z"/></svg><span class="num">+20 111 360 2021</span></a>
     </div>
     <ul class="facts">
       <li data-i18n="hero.fact1">Open to junior developer roles</li>
@@ -214,7 +314,7 @@ footer a:hover{color:var(--accent)}
       <article class="card">
         <div class="card-top">
           <span class="mono-sm" aria-hidden="true">GS</span>
-          <span class="pill" data-i18n="p1.status">Live</span>
+          <span class="pill" data-i18n="p1.status"><span class="dot" aria-hidden="true"></span>Live</span>
         </div>
         <h3 data-i18n="p1.title">GigSprint</h3>
         <p class="card-desc" data-i18n="p1.desc">A focus and productivity app for freelancers and students: a focus timer that blocks distracting apps and sites, a 30-day journey, a skills academy, and project review by specialists. Node.js and SQLite, Arabic and English with full RTL.</p>
@@ -297,7 +397,7 @@ footer a:hover{color:var(--accent)}
   <section id="about" class="about">
     <p class="kicker" data-i18n="about.kicker">About</p>
     <h2 data-i18n="about.title">Short version</h2>
-    <p data-i18n="about.p1">I&#x27;m Malek, 21, from Damietta in Egypt. I study at the Applied Technology School in Damietta and I build web products on my own, mostly for problems I can see around me.</p>
+    <p data-i18n="about.p1">I&#x27;m Malek, from Damietta in Egypt. I study at the Applied Technology School in Damietta and I build web products on my own, mostly for problems I can see around me.</p>
     <p data-i18n="about.p2">My main project is GigSprint, a focus and productivity app for freelancers and students. It has a focus timer that blocks distracting apps and sites, a 30-day plan, a skills academy, and project review by specialists. It runs on Node.js with SQLite, works in Arabic and English, and it is live.</p>
     <p data-i18n="about.p3">Around it I built a bilingual farm advisor that reads NASA satellite data for Nile Delta farmers, a smart glasses concept for blind users with a live obstacle dashboard, a blood sugar tracker, and a few smaller dashboards. I do the interface, the logic and the deployment myself.</p>
     <p data-i18n="about.p4">I&#x27;m looking for a junior developer role where I can keep shipping real products and learn from a team that reviews code properly.</p>
@@ -320,6 +420,7 @@ footer a:hover{color:var(--accent)}
     <div class="contact-box">
       <p data-i18n="contact.lede">The fastest way to reach me is email. I answer in Arabic or English.</p>
       <a class="email-line" href="mailto:malekmmdooh516@gmail.com">malekmmdooh516@gmail.com</a>
+      <a class="phone-line" href="tel:+201113602021"><span class="num">+20 111 360 2021</span></a>
       <div class="cta" style="margin:0">
         <a class="btn primary" href="mailto:malekmmdooh516@gmail.com?subject=Hello%20Malek" data-i18n="contact.email">Send an email</a>
         <a class="btn" href="https://github.com/malekmmdooh516-ui" target="_blank" rel="noopener" data-i18n="contact.github">My GitHub</a>
@@ -338,12 +439,13 @@ footer a:hover{color:var(--accent)}
 
 <script>
 (function(){
-  var T = {"page.title":{"en":"Malek Mmdooh — junior web developer","ar":"مالك ممدوح — مطور ويب"},"page.desc":{"en":"Malek Mmdooh, junior web developer in Damietta, Egypt. I build web apps end to end: GigSprint, Delta Farm Advisor, Vision Hope and more.","ar":"مالك ممدوح، مطور ويب من دمياط، مصر. ببني تطبيقات ويب من الأول للآخر: GigSprint، مستشار مزارع الدلتا، Vision Hope وغيرها."},"brand":{"en":"Malek Mmdooh","ar":"مالك ممدوح"},"nav.work":{"en":"Work","ar":"شغلي"},"nav.about":{"en":"About","ar":"عني"},"nav.skills":{"en":"Skills","ar":"مهاراتي"},"nav.contact":{"en":"Contact","ar":"تواصل"},"lang.label":{"en":"Language","ar":"اللغة"},"hero.eyebrow":{"en":"Junior web developer · Damietta, Egypt","ar":"مطور ويب · دمياط، مصر"},"hero.title":{"en":"I build web apps end to end.","ar":"ببني تطبيقات ويب من الأول للآخر."},"hero.lede":{"en":"Interface, server, database, and both languages. I like taking an idea from an empty folder to something people can actually open and use.","ar":"الواجهة، السيرفر، قاعدة البيانات، والعربي والإنجليزي. بحب آخد الفكرة من فولدر فاضي لحاجة الناس تقدر تفتحها وتستخدمها فعلاً."},"hero.cta1":{"en":"Email me","ar":"كلمني على الإيميل"},"hero.cta2":{"en":"GitHub","ar":"جيت هاب"},"hero.cta3":{"en":"See GigSprint live","ar":"شوف GigSprint"},"hero.fact1":{"en":"Open to junior developer roles","ar":"متاح لشغل مطور مبتدئ"},"hero.fact2":{"en":"Applied Technology School, Damietta","ar":"مدرسة التكنولوجيا التطبيقية، دمياط"},"hero.fact3":{"en":"Arabic & English","ar":"عربي وإنجليزي"},"work.kicker":{"en":"Selected work","ar":"مختار من شغلي"},"work.title":{"en":"Things I built","ar":"حاجات عملتها"},"work.lede":{"en":"Every project below is real and public. The code is on my GitHub, and GigSprint is live.","ar":"كل مشروع تحت حقيقي ومتاح. الكود على جيت هاب، وGigSprint شغال لايف."},"about.kicker":{"en":"About","ar":"عني"},"about.title":{"en":"Short version","ar":"باختصار"},"about.p1":{"en":"I'm Malek, 21, from Damietta in Egypt. I study at the Applied Technology School in Damietta and I build web products on my own, mostly for problems I can see around me.","ar":"أنا مالك، 21 سنة، من دمياط. بدرس في مدرسة التكنولوجيا التطبيقية في دمياط، وببني منتجات ويب لوحدي، غالبًا لمشاكل شايفها حواليا."},"about.p2":{"en":"My main project is GigSprint, a focus and productivity app for freelancers and students. It has a focus timer that blocks distracting apps and sites, a 30-day plan, a skills academy, and project review by specialists. It runs on Node.js with SQLite, works in Arabic and English, and it is live.","ar":"مشروعي الأساسي GigSprint، تطبيق تركيز وإنتاجية للفريلانسرز والطلبة. فيه مؤقت تركيز بيحجب التطبيقات والمواقع المشتتة، خطة 30 يوم، أكاديمية مهارات، ومراجعة مشاريع من متخصصين. شغال على Node.js مع SQLite، بالعربي والإنجليزي، ومتاح لايف."},"about.p3":{"en":"Around it I built a bilingual farm advisor that reads NASA satellite data for Nile Delta farmers, a smart glasses concept for blind users with a live obstacle dashboard, a blood sugar tracker, and a few smaller dashboards. I do the interface, the logic and the deployment myself.","ar":"وحواليه عملت مستشار زراعي بالعربي والإنجليزي بيقرا بيانات أقمار ناسا لمزارعي الدلتا، وفكرة نظارة ذكية للمكفوفين مع لوحة عوائق لايف، وتطبيق لمتابعة سكر الدم، وكام لوحة صغيرة كمان. بعمل الواجهة والمنطق والنشر بنفسي."},"about.p4":{"en":"I'm looking for a junior developer role where I can keep shipping real products and learn from a team that reviews code properly.","ar":"بدور على شغل مطور مبتدئ أقدر فيه أفضل بنشر حاجات حقيقية وأتعلم من فريق بيراجع الكود بجد."},"skills.kicker":{"en":"Skills","ar":"المهارات"},"skills.title":{"en":"What I work with","ar":"بشتغل بإيه"},"skills.g1":{"en":"Front end","ar":"الواجهة"},"skills.g1.items":{"en":"HTML, CSS, JavaScript, Responsive layouts, Arabic / RTL interfaces, Accessibility basics","ar":"HTML، CSS، JavaScript، تصميم متوافق مع الموبايل، واجهات عربي وRTL، أساسيات الوصول"},"skills.g2":{"en":"Back end","ar":"السيرفر"},"skills.g2.items":{"en":"Node.js with built-in modules, SQLite, HTTP servers and REST endpoints, Session auth, File storage","ar":"Node.js بموديولاته الأساسية، SQLite، سيرفرات HTTP وREST، جلسات وتسجيل دخول، تخزين ملفات"},"skills.g3":{"en":"Tools","ar":"الأدوات"},"skills.g3.items":{"en":"Git & GitHub, GitHub Actions, Railway deploys, Chrome extension, Android app builds","ar":"Git وGitHub، GitHub Actions، النشر على Railway، إكستنشن كروم، بناء تطبيق أندرويد"},"skills.g4":{"en":"Data & libraries","ar":"بيانات ومكتبات"},"skills.g4.items":{"en":"Chart.js, Leaflet maps, NASA MODIS & SMAP data, JSON APIs","ar":"Chart.js، خرائط Leaflet، بيانات NASA MODIS وSMAP، واجهات JSON"},"contact.kicker":{"en":"Contact","ar":"تواصل"},"contact.title":{"en":"Let's talk","ar":"خلينا نتكلم"},"contact.lede":{"en":"The fastest way to reach me is email. I answer in Arabic or English.","ar":"أسرع طريقة توصلني الإيميل. برد بالعربي أو الإنجليزي."},"contact.email":{"en":"Send an email","ar":"ابعت إيميل"},"contact.github":{"en":"My GitHub","ar":"جيت هاب"},"contact.live":{"en":"GigSprint, live","ar":"GigSprint لايف"},"footer":{"en":"© 2026 Malek Mmdooh · Built and hosted on GitHub Pages","ar":"© 2026 مالك ممدوح · مبني ومستضاف على GitHub Pages"},"footer.top":{"en":"Back to top","ar":"لأعلى"},"p1.title":{"en":"GigSprint","ar":"GigSprint"},"p1.desc":{"en":"A focus and productivity app for freelancers and students: a focus timer that blocks distracting apps and sites, a 30-day journey, a skills academy, and project review by specialists. Node.js and SQLite, Arabic and English with full RTL.","ar":"تطبيق تركيز وإنتاجية للفريلانسرز والطلبة: مؤقت تركيز بيحجب التطبيقات والمواقع المشتتة، رحلة 30 يوم، أكاديمية مهارات، ومراجعة مشاريع من متخصصين. Node.js وSQLite، عربي وإنجليزي بدعم RTL كامل."},"p1.status":{"en":"Live","ar":"لايف"},"p1.l1":{"en":"Open the app","ar":"افتح التطبيق"},"p1.l2":{"en":"Android build","ar":"نسخة أندرويد"},"p2.title":{"en":"Delta Farm Advisor","ar":"مستشار مزارع الدلتا"},"p2.desc":{"en":"A bilingual advisory dashboard for Nile Delta farmers: NASA MODIS vegetation health and SMAP soil moisture, a seven-day irrigation plan, a water-saving calculator, saved fields, pest risk, and a risk map of the Delta governorates.","ar":"لوحة إرشاد زراعي بالعربي والإنجليزي لمزارعي دلتا النيل: صحة الغطاء النباتي من NASA MODIS ورطوبة التربة من SMAP، خطة ري لسبعة أيام، حاسبة توفير مياه، حقول محفوظة، مخاطر آفات، وخريطة مخاطر لمحافظات الدلتا."},"p2.status":{"en":"Public repo","ar":"كود متاح"},"p2.l1":{"en":"Code","ar":"الكود"},"p3.title":{"en":"NEBULART","ar":"NEBULART"},"p3.desc":{"en":"A mission dashboard concept for a Mars rover: NASA MOLA and HiRISE terrain layers, hazard flags, a safe route plot, rover telemetry, and a mission assistant. Built with three classmates.","ar":"تصور لوحة تحكم لمهمة روفر على المريخ: طبقات تضاريس من MOLA وHiRISE التابعة لناسا، تحديد المخاطر، رسم لمسار آمن، بيانات الروفر، ومساعد للمهمة. عملته مع ثلاثة من زمايلي."},"p3.status":{"en":"Team project","ar":"مشروع جماعي"},"p3.l1":{"en":"Code","ar":"الكود"},"p4.title":{"en":"Vision Hope","ar":"Vision Hope"},"p4.desc":{"en":"A concept site for AI smart glasses for blind users: the sensor stack, a wrist controller, haptic and sound feedback, and the case in Egypt. The live dashboard that shows the glasses' readings is part of the same project.","ar":"موقع فكرة لنظارة ذكية بالذكاء الاصطناعي للمكفوفين: الحساسات، وحدة على المعصم، تنبيه بالاهتزاز والصوت، والأرقام في مصر. ولوحة العوائق اللي بتعرض قراءات النظارة جزء من نفس المشروع."},"p4.status":{"en":"Public repo","ar":"كود متاح"},"p4.l1":{"en":"Concept site","ar":"موقع الفكرة"},"p4.l2":{"en":"Obstacle dashboard","ar":"لوحة العوائق"},"p5.title":{"en":"Smart Traffic Dashboard","ar":"لوحة المرور الذكي"},"p5.desc":{"en":"An Arabic dashboard on smart traffic for SDG 11: the congestion problem and a proposed fix, an interactive map of smart traffic points, and charts on adopting smart systems in cities.","ar":"لوحة بالعربي عن المرور الذكي وأهداف التنمية المستدامة SDG 11: مشكلة الزحمة وحل مقترح، خريطة تفاعلية لنقاط المرور الذكي، ورسوم بيانية عن تبني الأنظمة الذكية في المدن."},"p5.status":{"en":"Public repo","ar":"كود متاح"},"p5.l1":{"en":"Code","ar":"الكود"},"p6.title":{"en":"Blue Circle","ar":"Blue Circle"},"p6.desc":{"en":"A blood sugar tracking web app: readings, day/month/year analytics, reports, medication reminders, meal and activity logging, and an alert when a reading leaves the healthy range.","ar":"تطبيق ويب لمتابعة سكر الدم: قراءات، تحليلات يومية وشهرية وسنوية، تقارير، تذكير بالدواء، تسجيل الأكل والنشاط، وتنبيه لما القراءة تخرج عن المعدل الطبيعي."},"p6.status":{"en":"Public repo","ar":"كود متاح"},"p6.l1":{"en":"Code","ar":"الكود"},"p7.title":{"en":"Smart Room","ar":"Smart Room"},"p7.desc":{"en":"A smart room control panel: light, fan, air conditioner and smart iron toggles, with a PIR motion sensor readout and a status line for each device.","ar":"لوحة تحكم غرفة ذكية: تشغيل وإطفاء النور والمراوح والتكييف والمكواة، مع قراءة حساس حركة PIR وحالة لكل جهاز."},"p7.status":{"en":"Public repo","ar":"كود متاح"},"p7.l1":{"en":"Code","ar":"الكود"},"p8.title":{"en":"Skill Mirror","ar":"Skill Mirror"},"p8.desc":{"en":"A small skills self-assessment app: pick the skills you already have and it shows you where you stand and what to work on next.","ar":"تطبيق صغير لتقييم المهارات: تختار المهارات اللي عندك فيوريك مستواك وإيه اللي تشتغل عليه بعد كده."},"p8.status":{"en":"Public repo","ar":"كود متاح"},"p8.l1":{"en":"Code","ar":"الكود"},"skills.g1.c1":{"en":"HTML","ar":"HTML"},"skills.g1.c2":{"en":"CSS","ar":"CSS"},"skills.g1.c3":{"en":"JavaScript","ar":"JavaScript"},"skills.g1.c4":{"en":"Responsive layouts","ar":"تصميم متوافق مع الموبايل"},"skills.g1.c5":{"en":"Arabic / RTL interfaces","ar":"واجهات عربي وRTL"},"skills.g1.c6":{"en":"Accessibility basics","ar":"أساسيات الوصول"},"skills.g2.c1":{"en":"Node.js","ar":"Node.js"},"skills.g2.c2":{"en":"SQLite","ar":"SQLite"},"skills.g2.c3":{"en":"HTTP servers & REST","ar":"سيرفرات HTTP وREST"},"skills.g2.c4":{"en":"Session auth","ar":"جلسات وتسجيل دخول"},"skills.g2.c5":{"en":"File storage","ar":"تخزين ملفات"},"skills.g3.c1":{"en":"Git & GitHub","ar":"Git وGitHub"},"skills.g3.c2":{"en":"GitHub Actions","ar":"GitHub Actions"},"skills.g3.c3":{"en":"Railway deploys","ar":"النشر على Railway"},"skills.g3.c4":{"en":"Chrome extension","ar":"إكستنشن كروم"},"skills.g3.c5":{"en":"Android builds","ar":"بناء تطبيقات أندرويد"},"skills.g4.c1":{"en":"Chart.js","ar":"Chart.js"},"skills.g4.c2":{"en":"Leaflet maps","ar":"خرائط Leaflet"},"skills.g4.c3":{"en":"NASA MODIS & SMAP","ar":"بيانات NASA MODIS وSMAP"},"skills.g4.c4":{"en":"JSON APIs","ar":"واجهات JSON"}};
+  var T = {"page.title":{"en":"Malek Mmdooh — junior web developer","ar":"مالك ممدوح — مطور ويب"},"page.desc":{"en":"Malek Mmdooh, junior web developer in Damietta, Egypt. I build web apps end to end: GigSprint, Delta Farm Advisor, Vision Hope and more.","ar":"مالك ممدوح، مطور ويب من دمياط، مصر. ببني تطبيقات ويب من الأول للآخر: GigSprint، مستشار مزارع الدلتا، Vision Hope وغيرها."},"brand":{"en":"Malek Mmdooh","ar":"مالك ممدوح"},"nav.work":{"en":"Work","ar":"شغلي"},"nav.about":{"en":"About","ar":"عني"},"nav.skills":{"en":"Skills","ar":"مهاراتي"},"nav.contact":{"en":"Contact","ar":"تواصل"},"lang.label":{"en":"Language","ar":"اللغة"},"hero.eyebrow":{"en":"Junior web developer · Damietta, Egypt","ar":"مطور ويب · دمياط، مصر"},"hero.title":{"en":"I build web apps end to end.","ar":"ببني تطبيقات ويب من الأول للآخر."},"hero.lede":{"en":"Interface, server, database, and both languages. I like taking an idea from an empty folder to something people can actually open and use.","ar":"الواجهة، السيرفر، قاعدة البيانات، والعربي والإنجليزي. بحب آخد الفكرة من فولدر فاضي لحاجة الناس تقدر تفتحها وتستخدمها فعلاً."},"hero.cta1":{"en":"Email me","ar":"كلمني على الإيميل"},"hero.cta2":{"en":"GitHub","ar":"جيت هاب"},"hero.cta3":{"en":"See GigSprint live","ar":"شوف GigSprint"},"hero.fact1":{"en":"Open to junior developer roles","ar":"متاح لشغل مطور مبتدئ"},"hero.fact2":{"en":"Applied Technology School, Damietta","ar":"مدرسة التكنولوجيا التطبيقية، دمياط"},"hero.fact3":{"en":"Arabic & English","ar":"عربي وإنجليزي"},"work.kicker":{"en":"Selected work","ar":"مختار من شغلي"},"work.title":{"en":"Things I built","ar":"حاجات عملتها"},"work.lede":{"en":"Every project below is real and public. The code is on my GitHub, and GigSprint is live.","ar":"كل مشروع تحت حقيقي ومتاح. الكود على جيت هاب، وGigSprint شغال لايف."},"about.kicker":{"en":"About","ar":"عني"},"about.title":{"en":"Short version","ar":"باختصار"},"about.p1":{"en":"I'm Malek, from Damietta in Egypt. I study at the Applied Technology School in Damietta and I build web products on my own, mostly for problems I can see around me.","ar":"أنا مالك، من دمياط في مصر. بدرس في مدرسة التكنولوجيا التطبيقية في دمياط، وببني منتجات ويب لوحدي، غالبًا لمشاكل شايفها حواليا."},"about.p2":{"en":"My main project is GigSprint, a focus and productivity app for freelancers and students. It has a focus timer that blocks distracting apps and sites, a 30-day plan, a skills academy, and project review by specialists. It runs on Node.js with SQLite, works in Arabic and English, and it is live.","ar":"مشروعي الأساسي GigSprint، تطبيق تركيز وإنتاجية للفريلانسرز والطلبة. فيه مؤقت تركيز بيحجب التطبيقات والمواقع المشتتة، خطة 30 يوم، أكاديمية مهارات، ومراجعة مشاريع من متخصصين. شغال على Node.js مع SQLite، بالعربي والإنجليزي، ومتاح لايف."},"about.p3":{"en":"Around it I built a bilingual farm advisor that reads NASA satellite data for Nile Delta farmers, a smart glasses concept for blind users with a live obstacle dashboard, a blood sugar tracker, and a few smaller dashboards. I do the interface, the logic and the deployment myself.","ar":"وحواليه عملت مستشار زراعي بالعربي والإنجليزي بيقرا بيانات أقمار ناسا لمزارعي الدلتا، وفكرة نظارة ذكية للمكفوفين مع لوحة عوائق لايف، وتطبيق لمتابعة سكر الدم، وكام لوحة صغيرة كمان. بعمل الواجهة والمنطق والنشر بنفسي."},"about.p4":{"en":"I'm looking for a junior developer role where I can keep shipping real products and learn from a team that reviews code properly.","ar":"بدور على شغل مطور مبتدئ أقدر فيه أفضل بنشر حاجات حقيقية وأتعلم من فريق بيراجع الكود بجد."},"skills.kicker":{"en":"Skills","ar":"المهارات"},"skills.title":{"en":"What I work with","ar":"بشتغل بإيه"},"skills.g1":{"en":"Front end","ar":"الواجهة"},"skills.g1.items":{"en":"HTML, CSS, JavaScript, Responsive layouts, Arabic / RTL interfaces, Accessibility basics","ar":"HTML، CSS، JavaScript، تصميم متوافق مع الموبايل، واجهات عربي وRTL، أساسيات الوصول"},"skills.g2":{"en":"Back end","ar":"السيرفر"},"skills.g2.items":{"en":"Node.js with built-in modules, SQLite, HTTP servers and REST endpoints, Session auth, File storage","ar":"Node.js بموديولاته الأساسية، SQLite، سيرفرات HTTP وREST، جلسات وتسجيل دخول، تخزين ملفات"},"skills.g3":{"en":"Tools","ar":"الأدوات"},"skills.g3.items":{"en":"Git & GitHub, GitHub Actions, Railway deploys, Chrome extension, Android app builds","ar":"Git وGitHub، GitHub Actions، النشر على Railway، إكستنشن كروم، بناء تطبيق أندرويد"},"skills.g4":{"en":"Data & libraries","ar":"بيانات ومكتبات"},"skills.g4.items":{"en":"Chart.js, Leaflet maps, NASA MODIS & SMAP data, JSON APIs","ar":"Chart.js، خرائط Leaflet، بيانات NASA MODIS وSMAP، واجهات JSON"},"contact.kicker":{"en":"Contact","ar":"تواصل"},"contact.title":{"en":"Let's talk","ar":"خلينا نتكلم"},"contact.lede":{"en":"The fastest way to reach me is email. I answer in Arabic or English.","ar":"أسرع طريقة توصلني الإيميل. برد بالعربي أو الإنجليزي."},"contact.email":{"en":"Send an email","ar":"ابعت إيميل"},"contact.github":{"en":"My GitHub","ar":"جيت هاب"},"contact.live":{"en":"GigSprint, live","ar":"GigSprint لايف"},"footer":{"en":"© 2026 Malek Mmdooh · Built and hosted on GitHub Pages","ar":"© 2026 مالك ممدوح · مبني ومستضاف على GitHub Pages"},"footer.top":{"en":"Back to top","ar":"لأعلى"},"p1.title":{"en":"GigSprint","ar":"GigSprint"},"p1.desc":{"en":"A focus and productivity app for freelancers and students: a focus timer that blocks distracting apps and sites, a 30-day journey, a skills academy, and project review by specialists. Node.js and SQLite, Arabic and English with full RTL.","ar":"تطبيق تركيز وإنتاجية للفريلانسرز والطلبة: مؤقت تركيز بيحجب التطبيقات والمواقع المشتتة، رحلة 30 يوم، أكاديمية مهارات، ومراجعة مشاريع من متخصصين. Node.js وSQLite، عربي وإنجليزي بدعم RTL كامل."},"p1.status":{"en":"Live","ar":"لايف"},"p1.l1":{"en":"Open the app","ar":"افتح التطبيق"},"p1.l2":{"en":"Android build","ar":"نسخة أندرويد"},"p2.title":{"en":"Delta Farm Advisor","ar":"مستشار مزارع الدلتا"},"p2.desc":{"en":"A bilingual advisory dashboard for Nile Delta farmers: NASA MODIS vegetation health and SMAP soil moisture, a seven-day irrigation plan, a water-saving calculator, saved fields, pest risk, and a risk map of the Delta governorates.","ar":"لوحة إرشاد زراعي بالعربي والإنجليزي لمزارعي دلتا النيل: صحة الغطاء النباتي من NASA MODIS ورطوبة التربة من SMAP، خطة ري لسبعة أيام، حاسبة توفير مياه، حقول محفوظة، مخاطر آفات، وخريطة مخاطر لمحافظات الدلتا."},"p2.status":{"en":"Public repo","ar":"كود متاح"},"p2.l1":{"en":"Code","ar":"الكود"},"p3.title":{"en":"NEBULART","ar":"NEBULART"},"p3.desc":{"en":"A mission dashboard concept for a Mars rover: NASA MOLA and HiRISE terrain layers, hazard flags, a safe route plot, rover telemetry, and a mission assistant. Built with three classmates.","ar":"تصور لوحة تحكم لمهمة روفر على المريخ: طبقات تضاريس من MOLA وHiRISE التابعة لناسا، تحديد المخاطر، رسم لمسار آمن، بيانات الروفر، ومساعد للمهمة. عملته مع ثلاثة من زمايلي."},"p3.status":{"en":"Team project","ar":"مشروع جماعي"},"p3.l1":{"en":"Code","ar":"الكود"},"p4.title":{"en":"Vision Hope","ar":"Vision Hope"},"p4.desc":{"en":"A concept site for AI smart glasses for blind users: the sensor stack, a wrist controller, haptic and sound feedback, and the case in Egypt. The live dashboard that shows the glasses' readings is part of the same project.","ar":"موقع فكرة لنظارة ذكية بالذكاء الاصطناعي للمكفوفين: الحساسات، وحدة على المعصم، تنبيه بالاهتزاز والصوت، والأرقام في مصر. ولوحة العوائق اللي بتعرض قراءات النظارة جزء من نفس المشروع."},"p4.status":{"en":"Public repo","ar":"كود متاح"},"p4.l1":{"en":"Concept site","ar":"موقع الفكرة"},"p4.l2":{"en":"Obstacle dashboard","ar":"لوحة العوائق"},"p5.title":{"en":"Smart Traffic Dashboard","ar":"لوحة المرور الذكي"},"p5.desc":{"en":"An Arabic dashboard on smart traffic for SDG 11: the congestion problem and a proposed fix, an interactive map of smart traffic points, and charts on adopting smart systems in cities.","ar":"لوحة بالعربي عن المرور الذكي وأهداف التنمية المستدامة SDG 11: مشكلة الزحمة وحل مقترح، خريطة تفاعلية لنقاط المرور الذكي، ورسوم بيانية عن تبني الأنظمة الذكية في المدن."},"p5.status":{"en":"Public repo","ar":"كود متاح"},"p5.l1":{"en":"Code","ar":"الكود"},"p6.title":{"en":"Blue Circle","ar":"Blue Circle"},"p6.desc":{"en":"A blood sugar tracking web app: readings, day/month/year analytics, reports, medication reminders, meal and activity logging, and an alert when a reading leaves the healthy range.","ar":"تطبيق ويب لمتابعة سكر الدم: قراءات، تحليلات يومية وشهرية وسنوية، تقارير، تذكير بالدواء، تسجيل الأكل والنشاط، وتنبيه لما القراءة تخرج عن المعدل الطبيعي."},"p6.status":{"en":"Public repo","ar":"كود متاح"},"p6.l1":{"en":"Code","ar":"الكود"},"p7.title":{"en":"Smart Room","ar":"Smart Room"},"p7.desc":{"en":"A smart room control panel: light, fan, air conditioner and smart iron toggles, with a PIR motion sensor readout and a status line for each device.","ar":"لوحة تحكم غرفة ذكية: تشغيل وإطفاء النور والمراوح والتكييف والمكواة، مع قراءة حساس حركة PIR وحالة لكل جهاز."},"p7.status":{"en":"Public repo","ar":"كود متاح"},"p7.l1":{"en":"Code","ar":"الكود"},"p8.title":{"en":"Skill Mirror","ar":"Skill Mirror"},"p8.desc":{"en":"A small skills self-assessment app: pick the skills you already have and it shows you where you stand and what to work on next.","ar":"تطبيق صغير لتقييم المهارات: تختار المهارات اللي عندك فيوريك مستواك وإيه اللي تشتغل عليه بعد كده."},"p8.status":{"en":"Public repo","ar":"كود متاح"},"p8.l1":{"en":"Code","ar":"الكود"},"skills.g1.c1":{"en":"HTML","ar":"HTML"},"skills.g1.c2":{"en":"CSS","ar":"CSS"},"skills.g1.c3":{"en":"JavaScript","ar":"JavaScript"},"skills.g1.c4":{"en":"Responsive layouts","ar":"تصميم متوافق مع الموبايل"},"skills.g1.c5":{"en":"Arabic / RTL interfaces","ar":"واجهات عربي وRTL"},"skills.g1.c6":{"en":"Accessibility basics","ar":"أساسيات الوصول"},"skills.g2.c1":{"en":"Node.js","ar":"Node.js"},"skills.g2.c2":{"en":"SQLite","ar":"SQLite"},"skills.g2.c3":{"en":"HTTP servers & REST","ar":"سيرفرات HTTP وREST"},"skills.g2.c4":{"en":"Session auth","ar":"جلسات وتسجيل دخول"},"skills.g2.c5":{"en":"File storage","ar":"تخزين ملفات"},"skills.g3.c1":{"en":"Git & GitHub","ar":"Git وGitHub"},"skills.g3.c2":{"en":"GitHub Actions","ar":"GitHub Actions"},"skills.g3.c3":{"en":"Railway deploys","ar":"النشر على Railway"},"skills.g3.c4":{"en":"Chrome extension","ar":"إكستنشن كروم"},"skills.g3.c5":{"en":"Android builds","ar":"بناء تطبيقات أندرويد"},"skills.g4.c1":{"en":"Chart.js","ar":"Chart.js"},"skills.g4.c2":{"en":"Leaflet maps","ar":"خرائط Leaflet"},"skills.g4.c3":{"en":"NASA MODIS & SMAP","ar":"بيانات NASA MODIS وSMAP"},"skills.g4.c4":{"en":"JSON APIs","ar":"واجهات JSON"}};
   var params = new URLSearchParams(location.search);
   var q = params.get('lang');
   var saved = null;
   try { saved = localStorage.getItem('mm-lang'); } catch(e){}
   var lang = (q === 'ar' || q === 'en') ? q : (saved === 'ar' ? 'ar' : 'en');
+
   function apply(l){
     var rtl = (l === 'ar');
     document.documentElement.lang = rtl ? 'ar' : 'en';
@@ -366,11 +468,80 @@ footer a:hover{color:var(--accent)}
     }
     try { localStorage.setItem('mm-lang', l); } catch(e){}
   }
+
   var btns = document.querySelectorAll('.lang button');
   for (var i = 0; i < btns.length; i++) {
     btns[i].addEventListener('click', function(){ apply(this.getAttribute('data-lang')); });
   }
   apply(lang);
+
+  var reduce = false;
+  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){}
+
+  /* scroll progress + header shadow */
+  var bar = document.querySelector('.progress');
+  var head = document.querySelector('header.top');
+  var ticking = false;
+  function onScroll(){
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function(){
+      var h = document.documentElement;
+      var max = h.scrollHeight - h.clientHeight;
+      var p = max > 0 ? h.scrollTop / max : 0;
+      if (bar) bar.style.transform = 'scaleX(' + p + ')';
+      if (head) head.classList.toggle('scrolled', h.scrollTop > 8);
+      ticking = false;
+    });
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  /* scroll reveal */
+  if (!reduce && 'IntersectionObserver' in window) {
+    var els = document.querySelectorAll('.kicker, section h2, .sec-lede, .about p, .card, .skill-box, .contact-box');
+    var io = new IntersectionObserver(function(entries){
+      for (var n = 0; n < entries.length; n++) {
+        var e = entries[n];
+        if (!e.isIntersecting) continue;
+        (function(el, delay){
+          setTimeout(function(){ el.classList.add('in'); }, delay);
+        })(e.target, parseFloat(e.target.getAttribute('data-d') || '0'));
+        io.unobserve(e.target);
+      }
+    }, {rootMargin:'0px 0px -6% 0px', threshold:0.06});
+
+    for (var k = 0; k < els.length; k++) {
+      var el = els[k];
+      if (el.closest('.hero')) continue;
+      var idx = 0, sib = el.parentNode ? el.parentNode.children : [];
+      for (var q2 = 0; q2 < sib.length; q2++) { if (sib[q2] === el) { idx = q2; break; } }
+      var delay = Math.min(idx, 6) * 65;
+      if (el.classList.contains('card') || el.classList.contains('skill-box')) delay = Math.min(idx, 3) * 70;
+      el.setAttribute('data-d', delay);
+      el.classList.add('rv');
+      io.observe(el);
+    }
+    /* safety: never leave content hidden */
+    setTimeout(function(){
+      var hidden = document.querySelectorAll('.rv:not(.in)');
+      for (var z = 0; z < hidden.length; z++) hidden[z].classList.add('in');
+    }, 3500);
+  }
+
+  /* cursor spotlight on project cards (fine pointers only) */
+  var fine = false;
+  try { fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches; } catch(e){}
+  if (fine && !reduce) {
+    var cards = document.querySelectorAll('.card');
+    for (var c = 0; c < cards.length; c++) {
+      cards[c].addEventListener('pointermove', function(ev){
+        var r = this.getBoundingClientRect();
+        this.style.setProperty('--mx', (ev.clientX - r.left) + 'px');
+        this.style.setProperty('--my', (ev.clientY - r.top) + 'px');
+      });
+    }
+  }
 })();
 </script>
 </body>
